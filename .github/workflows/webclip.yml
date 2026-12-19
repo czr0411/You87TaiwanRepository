@@ -1,0 +1,50 @@
+name: Mobileconfig to IPA
+on:
+  pull_request:
+    paths:
+      - 'mobileconfig-to-ipa/**'
+      - '.github/workflows/webclip.yml'
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Repository-relative .mobileconfig file
+        required: true
+        default: mobileconfig-to-ipa/example.mobileconfig
+      bundle_id:
+        description: Bundle ID or prefix for multiple clips
+        required: true
+        default: org.example.webclip
+
+permissions:
+  contents: read
+
+jobs:
+  convert:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare tools
+        run: |
+          echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
+          python -m pip install -r mobileconfig-to-ipa/requirements.txt
+      - name: Test including device build
+        working-directory: mobileconfig-to-ipa
+        run: python -m unittest -v
+      - name: Build unsigned IPAs
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PROFILE: ${{ inputs.profile }}
+          BUNDLE: ${{ inputs.bundle_id }}
+        run: |
+          python mobileconfig-to-ipa/convert.py --bundle-id="$BUNDLE" --output "$RUNNER_TEMP/ipas" -- "$PROFILE"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: unsigned-arm64
+          path: ${{ runner.temp }}/ipas/*.ipa
+          if-no-files-found: error

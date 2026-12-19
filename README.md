@@ -4,6 +4,8 @@
 
 ## 專案
 
+- [Mobileconfig to IPA](mobileconfig-to-ipa/) 將 Web Clip 轉換成獨立 iOS App。
+
 - [SRT 白板動畫](srt-whiteboard-animation/)：依繁體中文字幕製作的智慧型手機選購白板動畫，包含影片、字幕、預覽圖與製作程式。
 
 ## 目錄結構
@@ -12,6 +14,7 @@
 .
 ├── README.md
 ├── LICENSE
+├── mobileconfig-to-ipa/
 └── srt-whiteboard-animation/
     ├── README.md
     ├── requirements.txt
